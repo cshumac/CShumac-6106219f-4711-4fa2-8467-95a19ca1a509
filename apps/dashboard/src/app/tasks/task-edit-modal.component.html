@@ -1,0 +1,206 @@
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events --
+  Backdrop "click outside to dismiss" is augmented by a global
+  document:keydown.escape HostListener on the component, so the
+  keyboard-equivalent dismissal exists — it's just bound at the
+  document level rather than on the backdrop element (an element
+  most users will never focus). The lint rule only checks for a
+  same-element keyboard handler, which would require an awkward
+  tabindex on the backdrop div. -->
+<div
+  data-testid="task-edit-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="task-edit-title"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4"
+  (click)="onBackdropClick($event)"
+>
+  <form
+    (ngSubmit)="onSubmit()"
+    data-testid="task-edit-form"
+    class="tv-card w-full max-w-lg max-h-[90vh] overflow-y-auto p-6"
+    [attr.aria-busy]="submitting()"
+  >
+    <header class="mb-4 flex items-center justify-between">
+      <h2
+        id="task-edit-title"
+        class="text-lg font-semibold text-gray-900 dark:text-slate-100"
+      >
+        Edit task
+      </h2>
+      <button
+        type="button"
+        data-testid="task-edit-close"
+        aria-label="Close"
+        (click)="onCancelClick()"
+        [disabled]="submitting()"
+        class="tv-tap-target rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100 tv-focus"
+      >
+        &times;
+      </button>
+    </header>
+
+    <div class="space-y-4">
+      <div>
+        <label
+          for="task-edit-title-input"
+          class="block text-xs font-medium text-gray-700 dark:text-slate-300"
+          >Title</label
+        >
+        <input
+          id="task-edit-title-input"
+          data-testid="task-edit-title"
+          type="text"
+          [(ngModel)]="titleDraft"
+          name="title"
+          required
+          class="tv-tap-target mt-1 block w-full rounded-md border-0 px-3 py-2 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:focus:ring-blue-400"
+        />
+      </div>
+
+      <div>
+        <label
+          for="task-edit-description-input"
+          class="block text-xs font-medium text-gray-700 dark:text-slate-300"
+          >Description</label
+        >
+        <textarea
+          id="task-edit-description-input"
+          data-testid="task-edit-description"
+          [(ngModel)]="descriptionDraft"
+          name="description"
+          rows="3"
+          class="tv-tap-target mt-1 block w-full rounded-md border-0 px-3 py-2 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:focus:ring-blue-400"
+        ></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label
+            for="task-edit-category-input"
+            class="block text-xs font-medium text-gray-700 dark:text-slate-300"
+            >Category</label
+          >
+          <input
+            id="task-edit-category-input"
+            data-testid="task-edit-category"
+            type="text"
+            [(ngModel)]="categoryDraft"
+            name="category"
+            placeholder="Leave empty for none"
+            class="tv-tap-target mt-1 block w-full rounded-md border-0 px-3 py-2 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:placeholder:text-slate-500 dark:focus:ring-blue-400"
+          />
+        </div>
+
+        <div>
+          <label
+            for="task-edit-priority-input"
+            class="block text-xs font-medium text-gray-700 dark:text-slate-300"
+            >Priority</label
+          >
+          <select
+            id="task-edit-priority-input"
+            data-testid="task-edit-priority"
+            [(ngModel)]="priorityDraft"
+            name="priority"
+            class="tv-tap-target mt-1 block w-full rounded-md border-0 px-3 py-2 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:focus:ring-blue-400"
+          >
+            <option value="">None</option>
+            @for (p of priorities; track p) {
+              <option [value]="p">{{ p }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label
+            for="task-edit-status-input"
+            class="block text-xs font-medium text-gray-700 dark:text-slate-300"
+            >Status</label
+          >
+          <select
+            id="task-edit-status-input"
+            data-testid="task-edit-status"
+            [(ngModel)]="statusDraft"
+            name="status"
+            class="tv-tap-target mt-1 block w-full rounded-md border-0 px-3 py-2 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:focus:ring-blue-400"
+          >
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label
+            for="task-edit-effort-input"
+            class="block text-xs font-medium text-gray-700 dark:text-slate-300"
+            >Estimated effort</label
+          >
+          <input
+            id="task-edit-effort-input"
+            data-testid="task-edit-effort"
+            type="number"
+            min="0"
+            [(ngModel)]="effortDraft"
+            name="estimatedEffort"
+            placeholder="Optional"
+            class="tv-tap-target mt-1 block w-full rounded-md border-0 px-3 py-2 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:placeholder:text-slate-500 dark:focus:ring-blue-400"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label
+          for="task-edit-tags-input"
+          class="block text-xs font-medium text-gray-700 dark:text-slate-300"
+          >Tags
+          <span class="text-gray-400 dark:text-slate-500"
+            >(comma-separated)</span
+          ></label
+        >
+        <input
+          id="task-edit-tags-input"
+          data-testid="task-edit-tags"
+          type="text"
+          [(ngModel)]="tagsDraft"
+          name="tags"
+          class="tv-tap-target mt-1 block w-full rounded-md border-0 px-3 py-2 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:focus:ring-blue-400"
+        />
+      </div>
+
+      @if (formError || errorMessage()) {
+        <p
+          data-testid="task-edit-error"
+          role="alert"
+          class="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-inset ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-400/30"
+        >
+          {{ formError || errorMessage() }}
+        </p>
+      }
+    </div>
+
+    <footer class="mt-6 flex justify-end gap-2">
+      <button
+        type="button"
+        data-testid="task-edit-cancel"
+        (click)="onCancelClick()"
+        [disabled]="submitting()"
+        class="tv-tap-target inline-flex items-center rounded-md bg-white px-4 py-2 text-sm font-medium text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700 dark:hover:bg-slate-800 tv-focus"
+      >
+        Cancel
+      </button>
+      <button
+        type="submit"
+        data-testid="task-edit-save"
+        [disabled]="submitting()"
+        class="tv-tap-target inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-blue-300 tv-focus"
+      >
+        @if (submitting()) {
+          Saving...
+        } @else {
+          Save changes
+        }
+      </button>
+    </footer>
+  </form>
+</div>

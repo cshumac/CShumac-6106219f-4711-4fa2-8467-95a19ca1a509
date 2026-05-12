@@ -1,0 +1,17 @@
+{
+  "name": "@turbo-vets-init/ai",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/config": "^4.0.4",
+    "@turbo-vets-init/auth": "0.0.1",
+    "@turbo-vets-init/data": "0.0.1",
+    "openai": "^6.36.0",
+    "tslib": "^2.3.0",
+    "zod": "^4.4.3"
+  }
+}

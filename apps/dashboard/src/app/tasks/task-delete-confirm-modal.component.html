@@ -1,0 +1,63 @@
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events --
+  Escape dismissal is handled by a document-level HostListener. -->
+<div
+  data-testid="task-delete-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="task-delete-title"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4"
+  (click)="onBackdropClick($event)"
+>
+  <section class="tv-card w-full max-w-md p-6" [attr.aria-busy]="submitting()">
+    <header class="space-y-2">
+      <h2
+        id="task-delete-title"
+        class="text-lg font-semibold text-gray-900 dark:text-slate-100"
+      >
+        Delete task
+      </h2>
+      <p class="text-sm text-gray-600 dark:text-slate-300">
+        This will permanently delete
+        <span class="font-medium text-gray-900 dark:text-slate-100">{{
+          task().title
+        }}</span
+        >.
+      </p>
+    </header>
+
+    @if (errorMessage()) {
+      <p
+        data-testid="task-delete-error"
+        role="alert"
+        class="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-inset ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-400/30"
+      >
+        {{ errorMessage() }}
+      </p>
+    }
+
+    <footer class="mt-6 flex justify-end gap-2">
+      <button
+        type="button"
+        data-testid="task-delete-cancel"
+        (click)="onCancel()"
+        [disabled]="submitting()"
+        class="tv-tap-target inline-flex items-center rounded-md bg-white px-4 py-2 text-sm font-medium text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700 dark:hover:bg-slate-800 tv-focus"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        data-testid="task-delete-confirm"
+        (click)="onConfirm()"
+        [disabled]="submitting()"
+        class="tv-tap-target inline-flex items-center rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 disabled:cursor-not-allowed disabled:bg-red-300 tv-focus"
+      >
+        @if (submitting()) {
+          Deleting...
+        } @else {
+          Delete task
+        }
+      </button>
+    </footer>
+  </section>
+</div>

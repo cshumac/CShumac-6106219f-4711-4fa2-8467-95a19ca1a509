@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_e2e:
+        description: 'Run the e2e gate (Playwright + api-e2e). Adds ~3 minutes.'
+        required: false
+        default: 'false'
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  main:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: tree:0
+          fetch-depth: 0
+
+      # This enables task distribution via Nx Cloud
+      # Run this command as early as possible, before dependencies are installed
+      # Learn more at https://nx.dev/ci/reference/nx-cloud-cli#npx-nxcloud-startcirun
+      # Connect your workspace by running "nx connect" and uncomment this line to enable task distribution
+      # - run: npx nx start-ci-run --distribute-on="3 linux-medium-js" --stop-agents-after="build"
+
+      # Cache node_modules
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - run: npm ci
+
+      # Static doc audit — fast, fails early if README/PRD/etc. lost a section.
+      - run: npm run validate:docs
+
+      # Lint + unit tests + build, the assessment-required quality gate.
+      # Prepend any command with "nx record --" to record its logs to Nx Cloud
+      # - run: npx nx record -- echo Hello World
+      - run: npx nx run-many -t lint test build
+
+      # Stub-mode benchmarks structure check — confirms docs/benchmarks.md
+      # still carries the embedding throughput / retrieval latency / prompt
+      # construction tables that the README's Performance section excerpts.
+      - run: npm run validate:bench
+
+      # Nx Cloud recommends fixes for failures to help you get CI green faster. Learn more: https://nx.dev/ci/features/self-healing-ci
+      - run: npx nx fix-ci
+        if: always()
+
+  e2e:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.run_e2e == 'true' }}
+    needs: main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: tree:0
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run validate:e2e
+        env:
+          LLM_USE_REAL: '0'
+          JWT_SECRET: 'pristine-validation-jwt-secret'

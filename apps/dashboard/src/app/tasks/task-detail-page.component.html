@@ -1,0 +1,240 @@
+<section
+  data-testid="task-detail-page"
+  class="mx-auto max-w-4xl min-w-0 space-y-6"
+>
+  <a
+    routerLink="/tasks"
+    data-testid="task-detail-back"
+    class="tv-tap-target inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-medium text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700 dark:hover:bg-slate-800 tv-focus"
+  >
+    Back to tasks
+  </a>
+
+  @if (loading()) {
+    <div class="tv-card-muted p-6 text-sm text-gray-500 dark:text-slate-400">
+      Loading task...
+    </div>
+  }
+
+  @if (loadError()) {
+    <p
+      data-testid="task-detail-error"
+      role="alert"
+      class="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-inset ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-400/30"
+    >
+      {{ loadError() }}
+    </p>
+  }
+
+  @if (task(); as t) {
+    <article class="tv-card min-w-0 space-y-6 p-6">
+      <header
+        class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+      >
+        <div class="min-w-0 space-y-3">
+          <h1
+            data-testid="task-detail-title"
+            class="break-words text-2xl font-semibold text-gray-900 dark:text-slate-100"
+          >
+            {{ t.title }}
+          </h1>
+          <div class="flex flex-wrap gap-2">
+            <span
+              data-testid="task-detail-status"
+              class="tv-status-chip"
+              [class.tv-status-todo]="t.status === 'todo'"
+              [class.tv-status-in_progress]="t.status === 'in_progress'"
+              [class.tv-status-done]="t.status === 'done'"
+            >
+              {{ t.status }}
+            </span>
+            @if (t.priority) {
+              <span
+                data-testid="task-detail-priority"
+                class="inline-flex items-center rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-400/30"
+              >
+                {{ t.priority }}
+              </span>
+            }
+            @if (t.category) {
+              <span
+                data-testid="task-detail-category"
+                class="inline-flex items-center rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-200 dark:bg-blue-500/10 dark:text-blue-200 dark:ring-blue-400/30"
+              >
+                {{ t.category }}
+              </span>
+            }
+          </div>
+        </div>
+
+        @if (canMutate()) {
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-testid="task-detail-edit"
+              (click)="openEdit()"
+              class="tv-tap-target inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-medium text-blue-700 ring-1 ring-inset ring-blue-200 hover:bg-blue-50 dark:bg-slate-900 dark:text-blue-200 dark:ring-blue-400/30 dark:hover:bg-blue-500/10 tv-focus"
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              data-testid="task-detail-delete"
+              (click)="openDelete()"
+              class="tv-tap-target inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-inset ring-red-200 hover:bg-red-50 dark:bg-slate-900 dark:text-red-200 dark:ring-red-400/30 dark:hover:bg-red-500/10 tv-focus"
+            >
+              Delete
+            </button>
+          </div>
+        } @else {
+          <p
+            data-testid="task-detail-readonly"
+            class="text-sm text-gray-500 dark:text-slate-400"
+          >
+            Read-only
+          </p>
+        }
+      </header>
+
+      <section class="space-y-2">
+        <h2 class="text-sm font-semibold text-gray-900 dark:text-slate-100">
+          Description
+        </h2>
+        <p
+          data-testid="task-detail-description"
+          class="whitespace-pre-wrap text-sm text-gray-700 dark:text-slate-300"
+        >
+          {{ t.description || 'No description.' }}
+        </p>
+      </section>
+
+      <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div
+          class="min-w-0 rounded-md border border-gray-200 p-3 dark:border-slate-700"
+        >
+          <dt class="text-xs font-medium text-gray-500 dark:text-slate-400">
+            Assignee
+          </dt>
+          <dd
+            data-testid="task-detail-assignee"
+            class="mt-1 break-all text-sm text-gray-900 dark:text-slate-100"
+          >
+            {{ t.assigneeId || 'Unassigned' }}
+          </dd>
+        </div>
+        <div
+          class="min-w-0 rounded-md border border-gray-200 p-3 dark:border-slate-700"
+        >
+          <dt class="text-xs font-medium text-gray-500 dark:text-slate-400">
+            Organization
+          </dt>
+          <dd
+            data-testid="task-detail-org"
+            class="mt-1 break-all text-sm text-gray-900 dark:text-slate-100"
+          >
+            {{ t.orgId }}
+          </dd>
+        </div>
+        <div
+          class="min-w-0 rounded-md border border-gray-200 p-3 dark:border-slate-700"
+        >
+          <dt class="text-xs font-medium text-gray-500 dark:text-slate-400">
+            Created by
+          </dt>
+          <dd
+            data-testid="task-detail-created-by"
+            class="mt-1 break-all text-sm text-gray-900 dark:text-slate-100"
+          >
+            {{ t.createdById }}
+          </dd>
+        </div>
+        <div
+          class="min-w-0 rounded-md border border-gray-200 p-3 dark:border-slate-700"
+        >
+          <dt class="text-xs font-medium text-gray-500 dark:text-slate-400">
+            Effort
+          </dt>
+          <dd
+            data-testid="task-detail-effort"
+            class="mt-1 text-sm text-gray-900 dark:text-slate-100"
+          >
+            {{
+              t.estimatedEffort === null ? 'Not estimated' : t.estimatedEffort
+            }}
+          </dd>
+        </div>
+        <div
+          class="min-w-0 rounded-md border border-gray-200 p-3 dark:border-slate-700"
+        >
+          <dt class="text-xs font-medium text-gray-500 dark:text-slate-400">
+            Created
+          </dt>
+          <dd
+            data-testid="task-detail-created"
+            class="mt-1 text-sm text-gray-900 dark:text-slate-100"
+          >
+            {{ formatDate(t.createdAt) }}
+          </dd>
+        </div>
+        <div
+          class="min-w-0 rounded-md border border-gray-200 p-3 dark:border-slate-700"
+        >
+          <dt class="text-xs font-medium text-gray-500 dark:text-slate-400">
+            Updated
+          </dt>
+          <dd
+            data-testid="task-detail-updated"
+            class="mt-1 text-sm text-gray-900 dark:text-slate-100"
+          >
+            {{ formatDate(t.updatedAt) }}
+          </dd>
+        </div>
+      </dl>
+
+      <section>
+        <h2 class="text-sm font-semibold text-gray-900 dark:text-slate-100">
+          Tags
+        </h2>
+        @if (t.tags.length > 0) {
+          <ul class="mt-2 flex flex-wrap gap-2" aria-label="Task tags">
+            @for (tag of t.tags; track tag) {
+              <li
+                data-testid="task-detail-tag"
+                class="rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                {{ tag }}
+              </li>
+            }
+          </ul>
+        } @else {
+          <p
+            data-testid="task-detail-no-tags"
+            class="mt-2 text-sm text-gray-500 dark:text-slate-400"
+          >
+            No tags.
+          </p>
+        }
+      </section>
+    </article>
+
+    @if (editing()) {
+      <app-task-edit-modal
+        [task]="t"
+        [submitting]="editSaving()"
+        [errorMessage]="editError()"
+        (save)="saveEdit($event)"
+        (dismiss)="closeEdit()"
+      ></app-task-edit-modal>
+    }
+
+    @if (deleting()) {
+      <app-task-delete-confirm-modal
+        [task]="t"
+        [submitting]="deleteSaving()"
+        [errorMessage]="deleteError()"
+        (confirm)="confirmDelete($event)"
+        (dismiss)="closeDelete()"
+      ></app-task-delete-confirm-modal>
+    }
+  }
+</section>

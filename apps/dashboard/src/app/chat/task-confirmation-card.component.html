@@ -1,0 +1,91 @@
+<section
+  data-testid="chat-confirmation-card"
+  class="m-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-gray-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-slate-100"
+  role="region"
+  [attr.aria-label]="actionLabel() + ' confirmation'"
+>
+  <header class="space-y-1">
+    <p
+      data-testid="chat-confirmation-action"
+      class="text-xs font-semibold uppercase text-amber-800 dark:text-amber-200"
+    >
+      {{ actionLabel() }}
+    </p>
+    <h3
+      data-testid="chat-confirmation-title"
+      class="break-words text-base font-semibold text-gray-900 dark:text-slate-100"
+    >
+      {{ title() }}
+    </h3>
+  </header>
+
+  @if (confirmation().kind === 'update') {
+    @if (changeEntries().length > 0) {
+      <dl class="mt-2 space-y-1 text-xs">
+        @for (entry of changeEntries(); track entry.key) {
+          <div data-testid="chat-confirmation-field" class="flex gap-2">
+            <dt class="min-w-20 text-gray-500 dark:text-slate-400">
+              {{ entry.key }}:
+            </dt>
+            <dd
+              class="break-words font-medium text-gray-900 dark:text-slate-100"
+            >
+              {{ entry.value }}
+            </dd>
+          </div>
+        }
+      </dl>
+    } @else {
+      <p class="mt-2 text-xs text-gray-600 dark:text-slate-300">
+        No field changes were proposed.
+      </p>
+    }
+  } @else {
+    <p class="mt-2 text-xs text-gray-700 dark:text-slate-300">
+      This action will delete the selected task after confirmation.
+    </p>
+    @if (deleteReason()) {
+      <p
+        data-testid="chat-confirmation-reason"
+        class="mt-1 text-xs text-gray-600 dark:text-slate-300"
+      >
+        {{ deleteReason() }}
+      </p>
+    }
+  }
+
+  @if (errorMessage()) {
+    <p
+      data-testid="chat-confirmation-error"
+      role="alert"
+      class="mt-2 rounded border border-red-200 bg-red-50 px-2 py-1 text-xs text-red-800 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-200"
+    >
+      {{ errorMessage() }}
+    </p>
+  }
+
+  <footer class="mt-3 flex items-center justify-end gap-2">
+    <button
+      type="button"
+      data-testid="chat-confirmation-cancel"
+      (click)="onCancel()"
+      [disabled]="submitting()"
+      class="tv-tap-target inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 tv-focus"
+    >
+      Cancel
+    </button>
+    <button
+      type="button"
+      data-testid="chat-confirmation-confirm"
+      (click)="onConfirm()"
+      [disabled]="submitting()"
+      class="tv-tap-target inline-flex items-center justify-center rounded-md bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-amber-500 disabled:cursor-not-allowed disabled:bg-amber-300 tv-focus"
+    >
+      @if (submitting()) {
+        Confirming...
+      } @else {
+        Confirm
+      }
+    </button>
+  </footer>
+</section>

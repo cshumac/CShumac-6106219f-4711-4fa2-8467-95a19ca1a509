@@ -1,0 +1,30 @@
+<div
+  data-testid="source-card"
+  [attr.data-task-id]="source().taskId"
+  role="button"
+  tabindex="0"
+  (click)="open()"
+  class="tv-tap-target tv-card flex cursor-pointer flex-col gap-1 rounded-md border border-gray-200 bg-white p-3 text-left text-sm hover:border-blue-400 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-blue-400 dark:hover:bg-blue-500/10 tv-focus"
+>
+  <span class="flex items-start justify-between gap-2">
+    <span class="font-semibold text-gray-900 dark:text-slate-100">{{ source().title }}</span>
+    @if (similarityLabel(); as score) {
+      <span
+        data-testid="source-card-similarity"
+        class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700 ring-1 ring-inset ring-gray-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700"
+        [attr.aria-label]="'Similarity score ' + score"
+      >
+        {{ score }}
+      </span>
+    } @else if (scoreText(); as score) {
+      <span
+        data-testid="source-score"
+        class="shrink-0 rounded-full bg-purple-50 px-2 py-0.5 text-xs font-medium text-purple-700 ring-1 ring-inset ring-purple-200 dark:bg-purple-500/10 dark:text-purple-200 dark:ring-purple-400/30"
+        [attr.aria-label]="'Similarity score ' + score"
+      >
+        {{ score }}
+      </span>
+    }
+  </span>
+  <span class="line-clamp-2 text-xs text-gray-600 dark:text-slate-300">{{ source().snippet }}</span>
+</div>

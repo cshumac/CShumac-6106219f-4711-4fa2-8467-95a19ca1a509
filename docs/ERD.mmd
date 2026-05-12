@@ -1,0 +1,88 @@
+erDiagram
+    ORGANIZATION ||--o{ ORGANIZATION  : "parent_of (2-level max)"
+    ORGANIZATION ||--o{ USER          : employs
+    ORGANIZATION ||--o{ TASK          : owns
+    ORGANIZATION ||--o{ CHAT_MESSAGE  : scopes
+    ORGANIZATION ||--o{ TASK_EMBEDDING : scopes
+
+    USER ||--o{ TASK           : created
+    USER |o--o{ TASK           : assigned
+    USER ||--o{ CHAT_MESSAGE   : wrote
+    USER |o--o{ AUDIT_LOG      : actor
+    USER ||--o{ LLM_INTERACTION : initiated
+
+    TASK ||--|| TASK_EMBEDDING : indexed_as
+
+    ORGANIZATION {
+        string  id PK
+        string  name
+        string  parent_org_id FK "nullable, self-ref"
+        date    created_at
+        date    updated_at
+    }
+
+    USER {
+        uuid    id PK
+        string  email UK
+        string  password_hash
+        string  role "Owner|Admin|Viewer"
+        string  org_id FK
+        date    created_at
+        date    updated_at
+    }
+
+    TASK {
+        uuid    id PK
+        string  title
+        text    description "nullable"
+        string  category "nullable"
+        string  priority "low|med|high, nullable"
+        json    tags
+        int     estimated_effort "nullable"
+        string  status
+        string  assignee_id FK "nullable"
+        string  org_id FK
+        string  created_by_id FK
+        date    created_at
+        date    updated_at
+    }
+
+    AUDIT_LOG {
+        uuid    id PK
+        string  actor_id FK "nullable"
+        string  action
+        string  resource_type "nullable"
+        string  resource_id "nullable"
+        json    details "nullable"
+        date    created_at "append-only"
+    }
+
+    CHAT_MESSAGE {
+        uuid    id PK
+        string  user_id FK
+        string  org_id "snapshot at write time"
+        string  role "user|assistant"
+        text    content
+        json    sources "TaskRef[], nullable"
+        date    created_at
+    }
+
+    TASK_EMBEDDING {
+        string  task_id PK,FK
+        string  org_id
+        string  role "owner role at index time"
+        string  assignee_id "nullable"
+        json    vector "number[]"
+        date    updated_at
+    }
+
+    LLM_INTERACTION {
+        uuid    id PK
+        string  user_id FK
+        string  route
+        string  request_summary "truncated <=500 chars"
+        string  response_summary "truncated <=500 chars"
+        bool    canary_flagged
+        int     latency_ms
+        date    created_at
+    }

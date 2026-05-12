@@ -1,0 +1,132 @@
+<ng-template #panelTpl>
+  <aside
+    data-testid="chat-panel"
+    class="flex h-screen w-full max-w-sm flex-col border-l border-gray-200 bg-white shadow-xl inset-y-0 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
+    role="complementary"
+    aria-label="Chat assistant"
+  >
+    <header
+      data-testid="chat-panel-header"
+      class="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-slate-800"
+    >
+      <h2 class="text-base font-semibold text-gray-900 dark:text-slate-100">Assistant</h2>
+      <button
+        type="button"
+        data-testid="chat-panel-close"
+        (click)="close()"
+        aria-label="Close chat"
+        class="tv-tap-target inline-flex items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800 tv-focus"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          class="h-5 w-5"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </header>
+
+    <div
+      data-testid="chat-panel-messages"
+      class="flex-1 overflow-y-auto px-4 py-4"
+    >
+      @if (!hasMessages()) {
+        <p class="py-6 text-center text-sm text-gray-500 dark:text-slate-400">How can I help?</p>
+        <div class="mt-2 flex flex-col gap-2">
+          @for (prompt of suggestedPrompts; track prompt) {
+            <button
+              type="button"
+              data-testid="chat-suggested-prompt"
+              (click)="onPromptClick(prompt)"
+              class="tv-tap-target rounded-md border border-gray-200 bg-white px-3 py-2 text-left text-sm text-gray-800 hover:border-blue-400 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:bg-blue-500/10 tv-focus"
+            >
+              {{ prompt }}
+            </button>
+          }
+        </div>
+      }
+      @if (hasMessages()) {
+        <div class="flex flex-col gap-3">
+          @for (m of messages(); track m.id) {
+            <app-chat-message
+              [role]="m.role"
+              [content]="m.content()"
+              [sources]="m.sources()"
+              [streaming]="m.streaming()"
+            />
+          }
+        </div>
+      }
+      @if (sessionExpired()) {
+        <p
+          data-testid="chat-session-expired"
+          role="alert"
+          class="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-200"
+        >
+          Your session expired. Please log in again to continue chatting.
+        </p>
+      }
+      @if (streamError()) {
+        <p
+          data-testid="chat-stream-error"
+          role="alert"
+          class="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-200"
+        >
+          {{ streamError() }}
+        </p>
+      }
+    </div>
+
+    <div data-testid="chat-panel-draft" class="border-t border-gray-200 empty:border-t-0 dark:border-slate-800">
+      @if (draft(); as d) {
+        <app-draft-card
+          [draft]="d"
+          [submitting]="draftSubmitting()"
+          [errorMessage]="draftError()"
+          (confirm)="onDraftConfirm($event)"
+          (cancelled)="onDraftCancel()"
+        />
+      }
+      @if (confirmation(); as pending) {
+        <app-task-confirmation-card
+          [confirmation]="pending"
+          [submitting]="confirmationSubmitting()"
+          [errorMessage]="confirmationError()"
+          (confirm)="onConfirmationConfirm($event)"
+          (cancelled)="onConfirmationCancel()"
+        />
+      }
+    </div>
+
+    <div data-testid="chat-panel-sources" class="border-t border-gray-200 empty:border-t-0 dark:border-slate-800"></div>
+
+    <footer
+      data-testid="chat-panel-input"
+      class="border-t border-gray-200 px-4 py-3 dark:border-slate-800"
+    >
+      <form (ngSubmit)="onSubmit()" class="flex items-center gap-2">
+        <input
+          type="text"
+          [value]="inputValue()"
+          (input)="onInput($any($event.target).value)"
+          (keydown)="onKeydown($event)"
+          placeholder="Ask about your tasks…"
+          aria-label="Ask the assistant"
+          [disabled]="streaming()"
+          class="tv-tap-target block w-full rounded-md border-0 px-3 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 disabled:cursor-not-allowed disabled:bg-gray-50 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:placeholder:text-slate-500 dark:focus:ring-blue-400 dark:disabled:bg-slate-800 sm:text-sm"
+        />
+        <button
+          type="submit"
+          [disabled]="!canSend()"
+          class="tv-tap-target inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-blue-300 dark:bg-blue-500 dark:hover:bg-blue-400 dark:disabled:bg-blue-500/40 tv-focus"
+        >
+          Send
+        </button>
+      </form>
+    </footer>
+  </aside>
+</ng-template>

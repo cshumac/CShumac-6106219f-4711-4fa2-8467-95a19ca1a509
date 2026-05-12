@@ -1,0 +1,112 @@
+<section
+  data-testid="chat-draft-card"
+  class="m-3 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-gray-900 dark:border-blue-400/30 dark:bg-blue-500/10 dark:text-slate-100"
+  role="region"
+  aria-label="Suggested task draft"
+>
+  <header class="flex items-start justify-between gap-2">
+    <div class="min-w-0 flex-1">
+      <p
+        data-testid="chat-draft-title"
+        class="break-words text-base font-semibold text-gray-900 dark:text-slate-100"
+      >
+        {{ draft().title }}
+      </p>
+      @if (hasDescription()) {
+        <p
+          data-testid="chat-draft-description"
+          class="mt-1 break-words text-sm text-gray-700 dark:text-slate-300"
+        >
+          {{ draft().description }}
+        </p>
+      }
+    </div>
+  </header>
+
+  <dl class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+    @if (draft().category) {
+      <div class="inline-flex items-center gap-1">
+        <dt class="text-gray-500 dark:text-slate-400">Category:</dt>
+        <dd
+          data-testid="chat-draft-category"
+          class="rounded bg-white px-2 py-0.5 font-medium text-gray-900 ring-1 ring-inset ring-gray-200 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700"
+        >
+          {{ draft().category }}
+        </dd>
+      </div>
+    }
+    @if (draft().priority) {
+      <div class="inline-flex items-center gap-1">
+        <dt class="text-gray-500 dark:text-slate-400">Priority:</dt>
+        <dd
+          data-testid="chat-draft-priority"
+          class="rounded bg-white px-2 py-0.5 font-medium text-gray-900 ring-1 ring-inset ring-gray-200 capitalize dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700"
+        >
+          {{ draft().priority }}
+        </dd>
+      </div>
+    }
+    @if (draft().estimatedEffort !== null && draft().estimatedEffort !== undefined) {
+      <div class="inline-flex items-center gap-1">
+        <dt class="text-gray-500 dark:text-slate-400">Effort:</dt>
+        <dd
+          data-testid="chat-draft-effort"
+          class="rounded bg-white px-2 py-0.5 font-medium text-gray-900 ring-1 ring-inset ring-gray-200 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700"
+        >
+          {{ draft().estimatedEffort }}
+        </dd>
+      </div>
+    }
+  </dl>
+
+  @if (hasTags()) {
+    <ul
+      class="mt-2 flex flex-wrap gap-1"
+      role="list"
+      aria-label="Suggested tags"
+    >
+      @for (tag of draft().tags; track tag) {
+        <li
+          data-testid="chat-draft-tag"
+          class="rounded-full bg-white px-2 py-0.5 text-xs text-gray-700 ring-1 ring-inset ring-gray-200 dark:bg-slate-950 dark:text-slate-300 dark:ring-slate-700"
+        >
+          {{ tag }}
+        </li>
+      }
+    </ul>
+  }
+
+  @if (errorMessage()) {
+    <p
+      data-testid="chat-draft-error"
+      role="alert"
+      class="mt-2 rounded border border-red-200 bg-red-50 px-2 py-1 text-xs text-red-800 dark:border-red-400/30 dark:bg-red-500/10 dark:text-red-200"
+    >
+      {{ errorMessage() }}
+    </p>
+  }
+
+  <footer class="mt-3 flex items-center justify-end gap-2">
+    <button
+      type="button"
+      data-testid="chat-draft-cancel"
+      (click)="onCancel()"
+      class="tv-tap-target inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 tv-focus"
+    >
+      Cancel
+    </button>
+    <button
+      type="button"
+      data-testid="chat-draft-confirm"
+      (click)="onConfirm()"
+      [disabled]="submitting()"
+      class="tv-tap-target inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-blue-300 dark:bg-blue-500 dark:hover:bg-blue-400 dark:disabled:bg-blue-500/40 tv-focus"
+    >
+      @if (submitting()) {
+        Creating…
+      } @else {
+        Confirm & create task
+      }
+    </button>
+  </footer>
+</section>

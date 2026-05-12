@@ -1,0 +1,18 @@
+{
+  "name": "@turbo-vets-init/auth",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/passport": "^11.0.0",
+    "@turbo-vets-init/data": "0.0.1",
+    "bcrypt": "^6.0.0",
+    "passport-jwt": "^4.0.1",
+    "rxjs": "^7.8.0",
+    "tslib": "^2.3.0"
+  }
+}

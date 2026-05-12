@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens — issue 05b.
+ *
+ * The brief caps card radius at 8px and asks for a small set of semantic
+ * palettes (role badge / status chip / chip-state) that downstream issues
+ * reuse via class names rather than literal hex values.
+ *
+ * CSS variables hold the primitives so downstream issues can theme
+ * without touching component templates. The .tv-* utilities below
+ * compose Tailwind atomics via @apply and are the only class names
+ * components should reach for when they need a tokened look.
+ */
+:root {
+  --tv-radius-card: 8px;
+  --tv-tap-min: 44px;
+}
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900 dark:bg-slate-950 dark:text-slate-100;
+  }
+}
+
+@layer utilities {
+  /* Surfaces */
+  .tv-card {
+    @apply rounded-lg border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:shadow-none;
+  }
+  .tv-card-muted {
+    @apply rounded-lg border border-dashed border-gray-300 bg-white dark:border-slate-700 dark:bg-slate-900/70;
+  }
+
+  /* a11y baseline — every interactive element gets this. */
+  .tv-tap-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+
+  /* Role badge — shape on the parent, palette via the role-specific class. */
+  .tv-role-badge {
+    @apply inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset;
+  }
+  .tv-role-owner  { @apply bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-400/30; }
+  .tv-role-admin  { @apply bg-blue-50 text-blue-800 ring-blue-200 dark:bg-blue-500/10 dark:text-blue-200 dark:ring-blue-400/30; }
+  .tv-role-viewer { @apply bg-slate-50 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-600; }
+
+  /* Status chip — todo / in_progress / done. */
+  .tv-status-chip {
+    @apply inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset;
+  }
+  .tv-status-todo        { @apply bg-gray-50 text-gray-700 ring-gray-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-600; }
+  .tv-status-in_progress { @apply bg-yellow-50 text-yellow-800 ring-yellow-200 dark:bg-yellow-500/10 dark:text-yellow-200 dark:ring-yellow-400/30; }
+  .tv-status-done        { @apply bg-green-50 text-green-800 ring-green-200 dark:bg-green-500/10 dark:text-green-200 dark:ring-green-400/30; }
+
+  /* AI suggestion chip states (issue 11 plugs in here). */
+  .tv-chip {
+    @apply inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset;
+  }
+  .tv-chip-suggested  { @apply bg-sky-50 text-sky-800 ring-sky-200 dark:bg-sky-500/10 dark:text-sky-200 dark:ring-sky-400/30; }
+  .tv-chip-accepted   { @apply bg-green-50 text-green-800 ring-green-200 dark:bg-green-500/10 dark:text-green-200 dark:ring-green-400/30; }
+  .tv-chip-overridden { @apply bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-400/30; }
+
+  /* Focus ring — apply to every interactive element so the contrast ≥3:1
+     baseline holds across the app without per-component overrides. */
+  .tv-focus {
+    @apply focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 dark:focus:ring-blue-400 dark:focus:ring-offset-slate-950;
+  }
+
+  .tv-segment-control {
+    @apply inline-flex items-center rounded-md bg-gray-100 p-1 dark:bg-slate-800;
+  }
+  .tv-segment-button {
+    @apply min-h-[44px] min-w-[44px] inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 dark:text-slate-400 dark:focus:ring-blue-400 dark:focus:ring-offset-slate-950;
+  }
+  .tv-segment-button[aria-pressed='true'] {
+    @apply bg-white text-gray-900 shadow-sm dark:bg-slate-950 dark:text-slate-100;
+  }
+
+  .tv-chat-bubble {
+    @apply max-w-[85%] whitespace-pre-wrap rounded-lg px-3 py-2 text-sm leading-snug;
+  }
+  .tv-chat-bubble[data-role='user'] {
+    @apply bg-blue-600 text-white dark:bg-blue-500;
+  }
+  .tv-chat-bubble[data-role='assistant'] {
+    @apply bg-gray-100 text-gray-900 dark:bg-slate-800 dark:text-slate-100;
+  }
+}

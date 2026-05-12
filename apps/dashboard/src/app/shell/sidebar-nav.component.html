@@ -1,0 +1,64 @@
+<aside
+  data-testid="shell-sidebar"
+  [class]="
+    'hidden w-60 shrink-0 flex-col gap-6 border-r border-gray-200 bg-white px-4 py-6 dark:border-slate-800 dark:bg-slate-900 md:flex ' +
+    (mobileOpen()
+      ? 'fixed inset-0 z-40 !flex h-screen w-full max-w-xs'
+      : '')
+  "
+>
+  @if (mobileOpen()) {
+    <div data-testid="shell-sidebar-mobile-overlay" class="md:hidden">
+      <button
+        type="button"
+        (click)="closeMobileNav()"
+        class="tv-tap-target absolute right-2 top-2 inline-flex items-center justify-center rounded-md text-gray-700 hover:bg-gray-100 dark:text-slate-200 dark:hover:bg-slate-800 tv-focus"
+        aria-label="Close navigation menu"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          class="h-5 w-5"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  }
+
+  <div data-testid="sidebar-group-workspace" class="space-y-1">
+    <p class="px-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+      Workspace
+    </p>
+    @for (item of workspace; track item.testid) {
+      <a
+        [attr.data-testid]="item.testid"
+        [routerLink]="item.link"
+        routerLinkActive="bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-200"
+        ariaCurrentWhenActive="page"
+        (click)="closeMobileNav()"
+        class="tv-tap-target inline-flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:text-slate-200 dark:hover:bg-slate-800 tv-focus"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          class="h-4 w-4 shrink-0"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            [attr.d]="item.icon"
+          />
+        </svg>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </div>
+
+</aside>

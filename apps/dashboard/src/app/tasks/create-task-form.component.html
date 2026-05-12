@@ -1,0 +1,66 @@
+<form
+  [formGroup]="form"
+  (ngSubmit)="onSubmit()"
+  data-testid="new-task-form"
+  class="tv-card grid gap-3 p-4 sm:grid-cols-[1fr_auto_auto]"
+>
+  <input
+    type="text"
+    data-testid="new-task-title"
+    formControlName="title"
+    placeholder="New task title"
+    class="tv-tap-target block w-full rounded-md border-0 px-3 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:placeholder:text-slate-500 dark:focus:ring-blue-400 sm:text-sm"
+  />
+  <select
+    data-testid="new-task-category"
+    formControlName="category"
+    class="tv-tap-target block w-full rounded-md border-0 px-3 py-2 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:focus:ring-blue-400 sm:w-40"
+  >
+    @for (cat of categories; track cat) {
+      <option [value]="cat">{{ cat }}</option>
+    }
+  </select>
+  <button
+    type="submit"
+    data-testid="new-task-submit"
+    [disabled]="form.invalid"
+    class="tv-tap-target inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-blue-300 dark:bg-blue-500 dark:hover:bg-blue-400 dark:disabled:bg-blue-500/40 tv-focus"
+  >
+    Add task
+  </button>
+
+  <textarea
+    data-testid="new-task-description"
+    formControlName="description"
+    rows="2"
+    placeholder="Optional description (we'll suggest tags + priority once you pause)"
+    class="tv-tap-target block w-full rounded-md border-0 px-3 py-2 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:placeholder:text-slate-500 dark:focus:ring-blue-400 sm:col-span-3"
+  ></textarea>
+
+  <div data-testid="create-task-chip-group" class="flex flex-wrap gap-2 sm:col-span-3">
+    @if (suggestion(); as s) {
+      <app-categorization-chip
+        label="category"
+        [value]="s.category"
+        (valueChange)="onCategoryChip($event)"
+      />
+      <app-categorization-chip
+        label="priority"
+        [value]="s.priority"
+        (valueChange)="onPriorityChip($event)"
+      />
+      @for (tag of s.tags; track tag; let i = $index) {
+        <app-categorization-chip
+          label="tag"
+          [value]="tag"
+          (valueChange)="onTagChip(i, $event)"
+        />
+      }
+      <app-categorization-chip
+        label="effort"
+        [value]="s.estimatedEffort"
+        (valueChange)="onEffortChip($event)"
+      />
+    }
+  </div>
+</form>

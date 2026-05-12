@@ -1,0 +1,171 @@
+<section class="space-y-6">
+  <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-900 dark:text-slate-100">Tasks</h1>
+      <p class="text-sm text-gray-500 dark:text-slate-400">Filter, sort, and manage active work.</p>
+    </div>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="flex flex-col gap-1">
+        <label for="filter-category" class="text-xs font-medium text-gray-700 dark:text-slate-300">Filter</label>
+        <select
+          id="filter-category"
+          data-testid="filter-category"
+          [value]="filterCategory()"
+          (change)="onFilterChange($any($event.target).value)"
+          class="tv-tap-target block w-full rounded-md border-0 px-3 py-2 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:focus:ring-blue-400 sm:w-48"
+        >
+          <option value="all">All categories</option>
+          @for (cat of availableCategories(); track cat) {
+            @if (cat === UNCATEGORIZED) {
+              <option [value]="cat">Uncategorized</option>
+            } @else {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          }
+        </select>
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="task-sort" class="text-xs font-medium text-gray-700 dark:text-slate-300">Sort</label>
+        <select
+          id="task-sort"
+          data-testid="task-sort"
+          [value]="sortBy()"
+          (change)="onSortChange($any($event.target).value)"
+          class="tv-tap-target block w-full rounded-md border-0 px-3 py-2 text-sm text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-blue-600 dark:bg-slate-950 dark:text-slate-100 dark:ring-slate-700 dark:focus:ring-blue-400 sm:w-48"
+        >
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <app-search-bar (searchChange)="onSearch($event)"></app-search-bar>
+
+  @if (searchError()) {
+    <p
+      data-testid="search-error"
+      class="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-inset ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-400/30"
+      role="alert"
+    >
+      {{ searchError() }}
+    </p>
+  }
+
+  @if (canMutate()) {
+    <app-create-task-form (create)="onCreate($event)"></app-create-task-form>
+  }
+
+  @if (loadError()) {
+    <p
+      data-testid="tasks-error"
+      class="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-inset ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-400/30"
+      role="alert"
+    >
+      {{ loadError() }}
+    </p>
+  }
+
+  @if (boardError()) {
+    <p
+      data-testid="task-board-error"
+      class="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-inset ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-400/30"
+      role="alert"
+    >
+      {{ boardError() }}
+    </p>
+  }
+
+  @if (visibleTasks().length === 0 && !loading()) {
+    @if (searchResults() !== null) {
+      <div
+        data-testid="search-empty"
+        class="tv-card-muted p-8 text-center text-sm text-gray-500 dark:text-slate-400"
+      >
+        No tasks matched your search.
+      </div>
+    } @else {
+      <div
+        data-testid="tasks-empty"
+        class="tv-card-muted p-8 text-center text-sm text-gray-500 dark:text-slate-400"
+      >
+        No tasks yet. Add one above to get started.
+      </div>
+    }
+  }
+
+  <div data-testid="tasks-grid" class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    @for (lane of tasksByStatus(); track lane.status) {
+      <section
+        [attr.data-testid]="'task-lane-' + lane.status"
+        class="flex min-h-40 flex-col gap-3 rounded-md border border-gray-200 bg-gray-50 p-3 dark:border-slate-700 dark:bg-slate-900/70"
+      >
+        <header class="flex items-center justify-between gap-3">
+          <h2 class="text-sm font-semibold text-gray-900 dark:text-slate-100">{{ lane.title }}</h2>
+          <span
+            [attr.data-testid]="'task-lane-count-' + lane.status"
+            class="inline-flex min-w-7 justify-center rounded-full bg-white px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-200 dark:bg-slate-950 dark:text-slate-300 dark:ring-slate-700"
+          >
+            {{ lane.tasks.length }}
+          </span>
+        </header>
+        <div
+          cdkDropList
+          [id]="lane.id"
+          [cdkDropListData]="lane.status"
+          [cdkDropListConnectedTo]="dropListIds"
+          [cdkDropListDisabled]="dragDisabled()"
+          (cdkDropListDropped)="onDrop($event)"
+          [attr.data-testid]="'task-lane-drop-' + lane.status"
+          class="flex min-h-28 flex-1 flex-col gap-3"
+        >
+          @if (lane.tasks.length === 0) {
+            <div
+              [attr.data-testid]="'task-lane-empty-' + lane.status"
+              class="flex min-h-24 items-center justify-center rounded-md border border-dashed border-gray-300 bg-white px-3 text-center text-sm text-gray-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400"
+            >
+              {{ lane.emptyText }}
+            </div>
+          }
+          @for (task of lane.tasks; track task.id) {
+            <app-task-card
+              cdkDrag
+              class="block"
+              [attr.data-testid]="'task-drag-card-' + task.id"
+              [cdkDragData]="task"
+              [cdkDragDisabled]="dragDisabled()"
+              [task]="task"
+              [score]="scoreFor(task)"
+              [canMutate]="canMutate()"
+              [dragDisabled]="dragDisabled()"
+              (cycleStatus)="cycleStatus($event)"
+              (edit)="onEdit($event)"
+              (delete)="deleteTask($event)"
+            ></app-task-card>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
+  @if (editingTask(); as t) {
+    <app-task-edit-modal
+      [task]="t"
+      [submitting]="editSaving()"
+      [errorMessage]="editError()"
+      (save)="onEditSave($event)"
+      (dismiss)="onEditCancel()"
+    ></app-task-edit-modal>
+  }
+
+  @if (deletingTask(); as t) {
+    <app-task-delete-confirm-modal
+      [task]="t"
+      [submitting]="deleteSaving()"
+      [errorMessage]="deleteError()"
+      (confirm)="onDeleteConfirm($event)"
+      (dismiss)="onDeleteCancel()"
+    ></app-task-delete-confirm-modal>
+  }
+</section>

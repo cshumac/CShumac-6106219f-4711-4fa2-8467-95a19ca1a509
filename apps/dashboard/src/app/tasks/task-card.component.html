@@ -1,0 +1,80 @@
+<article
+  data-testid="task-card"
+  [attr.aria-disabled]="isDragDisabled()"
+  class="tv-card flex flex-col gap-3 p-4 hover:shadow"
+  [class.cursor-grab]="!isDragDisabled()"
+>
+  <div class="flex items-start justify-between gap-2">
+    <div class="space-y-1">
+      <h3 class="text-base font-semibold text-gray-900 dark:text-slate-100">{{ task().title }}</h3>
+      <div class="flex flex-wrap items-center gap-2">
+        @if (task().category) {
+          <span
+            class="inline-flex items-center rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-200 dark:bg-blue-500/10 dark:text-blue-200 dark:ring-blue-400/30"
+          >
+            {{ task().category }}
+          </span>
+        }
+        <span data-testid="task-score-slot" class="contents">
+          @if (scoreText() !== null) {
+            <span
+              data-testid="task-score-badge"
+              class="inline-flex items-center rounded-full bg-purple-50 px-2 py-1 text-xs font-medium text-purple-700 ring-1 ring-inset ring-purple-200 dark:bg-purple-500/10 dark:text-purple-200 dark:ring-purple-400/30"
+              [attr.aria-label]="'Semantic match score ' + scoreText()"
+              title="Semantic similarity score"
+            >
+              {{ scoreText() }}
+            </span>
+          }
+        </span>
+      </div>
+    </div>
+    <span
+      [attr.data-testid]="'task-status-' + task().id"
+      class="tv-status-chip"
+      [class.tv-status-todo]="task().status === 'todo'"
+      [class.tv-status-in_progress]="task().status === 'in_progress'"
+      [class.tv-status-done]="task().status === 'done'"
+    >
+      {{ task().status }}
+    </span>
+  </div>
+  @if (task().description) {
+    <p class="text-sm text-gray-600 dark:text-slate-300">{{ task().description }}</p>
+  }
+  <div class="mt-auto flex flex-wrap gap-2 pt-2">
+    <a
+      [routerLink]="['/tasks', task().id]"
+      [attr.data-testid]="'view-task-' + task().id"
+      class="tv-tap-target inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-medium text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700 dark:hover:bg-slate-800 tv-focus"
+    >
+      View details
+    </a>
+    @if (canMutate()) {
+      <button
+        type="button"
+        [attr.data-testid]="'cycle-status-' + task().id"
+        (click)="onCycle()"
+        class="tv-tap-target inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-medium text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700 dark:hover:bg-slate-800 tv-focus"
+      >
+        Next status
+      </button>
+      <button
+        type="button"
+        [attr.data-testid]="'edit-task-' + task().id"
+        (click)="onEdit()"
+        class="tv-tap-target inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-medium text-blue-700 ring-1 ring-inset ring-blue-200 hover:bg-blue-50 dark:bg-slate-900 dark:text-blue-200 dark:ring-blue-400/30 dark:hover:bg-blue-500/10 tv-focus"
+      >
+        Edit
+      </button>
+      <button
+        type="button"
+        [attr.data-testid]="'delete-task-' + task().id"
+        (click)="onDelete()"
+        class="tv-tap-target inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-medium text-red-700 ring-1 ring-inset ring-red-200 hover:bg-red-50 dark:bg-slate-900 dark:text-red-200 dark:ring-red-400/30 dark:hover:bg-red-500/10 tv-focus"
+      >
+        Delete
+      </button>
+    }
+  </div>
+</article>

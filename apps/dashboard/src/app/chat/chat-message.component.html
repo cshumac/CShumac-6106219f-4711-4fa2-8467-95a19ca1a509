@@ -1,0 +1,32 @@
+<div
+  data-testid="chat-message"
+  [attr.data-role]="role()"
+  class="flex flex-col gap-2"
+  [class.items-end]="role() === 'user'"
+  [class.items-start]="role() === 'assistant'"
+>
+  <div
+    data-testid="chat-message-bubble"
+    [attr.data-role]="role()"
+    class="tv-chat-bubble"
+  >
+    {{ content() }}
+    @if (streaming()) {
+      <span
+        data-testid="chat-message-streaming"
+        aria-hidden="true"
+        class="ml-0.5 inline-block h-3 w-1 animate-pulse bg-current align-middle"
+      ></span>
+    }
+  </div>
+  @if (hasSources()) {
+    <div
+      data-testid="chat-message-sources"
+      class="grid w-full grid-cols-1 gap-2"
+    >
+      @for (src of sources(); track src.taskId) {
+        <app-source-card [source]="src" />
+      }
+    </div>
+  }
+</div>

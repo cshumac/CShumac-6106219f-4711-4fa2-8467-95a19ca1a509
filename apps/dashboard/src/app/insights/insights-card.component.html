@@ -1,0 +1,75 @@
+<section
+  data-testid="insights-card"
+  class="tv-card mx-auto max-w-2xl space-y-4 p-6"
+  aria-label="Standup insights"
+>
+  <header class="flex items-center justify-between gap-3">
+    <div>
+      <h2 class="text-lg font-semibold text-gray-900 dark:text-slate-100">Standup report</h2>
+      @if (status() === 'idle') {
+        <p class="text-sm text-gray-500 dark:text-slate-400">No standup yet — generate report</p>
+      } @else if (status() === 'loading') {
+        <p class="text-sm text-gray-500 dark:text-slate-400" data-testid="insights-loading">
+          Generating standup…
+        </p>
+      } @else if (status() === 'error') {
+        <p class="text-sm text-red-600 dark:text-red-300" data-testid="insights-error">
+          Could not generate standup. Try again.
+        </p>
+      } @else {
+        <p class="text-sm text-gray-500 dark:text-slate-400">Last 24 hours of activity in your scope.</p>
+      }
+    </div>
+    <button
+      type="button"
+      data-testid="insights-generate-report"
+      (click)="generate()"
+      [disabled]="status() === 'loading'"
+      class="tv-tap-target inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm disabled:cursor-not-allowed disabled:bg-blue-300 dark:bg-blue-500 dark:disabled:bg-blue-500/40 tv-focus"
+    >
+      @if (status() === 'ready') {
+        Refresh
+      } @else {
+        Generate report
+      }
+    </button>
+  </header>
+
+  <div
+    data-testid="insights-markdown-slot"
+    class="prose prose-sm max-w-none text-gray-700 space-y-3 dark:text-slate-300"
+  >
+    @for (block of blocks(); track $index) {
+      @if (block.kind === 'heading') {
+        <h3
+          data-testid="insights-section-heading"
+          class="text-base font-semibold text-gray-900 dark:text-slate-100"
+        >
+          {{ block.text }}
+        </h3>
+      } @else if (block.kind === 'paragraph') {
+        <p data-testid="insights-paragraph" class="text-sm text-gray-700 dark:text-slate-300">
+          {{ block.text }}
+        </p>
+      } @else if (block.kind === 'list') {
+        <ul
+          data-testid="insights-list"
+          class="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-slate-300"
+        >
+          @for (item of block.items; track $index) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      }
+    }
+  </div>
+
+  <p
+    data-testid="insights-last-generated-slot"
+    class="text-xs text-gray-400 dark:text-slate-500"
+  >
+    @if (report(); as r) {
+      Generated {{ r.generatedAt | date: 'medium' }}
+    }
+  </p>
+</section>
